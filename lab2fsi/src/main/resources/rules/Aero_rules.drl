@@ -1,0 +1,137 @@
+package rules
+
+import com.udea.lab2fsi.model.Passenger
+import com.udea.lab2fsi.model.Flight
+import com.udea.lab2fsi.model.Luggage
+import com.udea.lab2fsi.model.FlightResponse
+
+// =========================================================
+// 1. UpgradeToBusinessClassForFrequentFlyersWithDelays
+// =========================================================
+rule "UpgradeToBusinessClassForFrequentFlyersWithDelays"
+when
+    $p : Passenger(membershipLevel == "Gold" || membershipLevel == "Platinum")
+    $f : Flight(delayMinutes > 60)
+    $r : FlightResponse()
+then
+    $r.setEligibleForUpgrade(true);
+    $r.setMessage("Ascenso a clase ejecutiva por retraso prolongado.");
+end
+
+
+// =========================================================
+// 2. PriorityCheckInForSeniors
+// =========================================================
+rule "PriorityCheckInForSeniors"
+when
+    $p : Passenger(age > 65)
+    $r : FlightResponse()
+then
+    $r.setPriorityCheckIn(true);
+    $r.setMessage("Check-in prioritario activado para adulto mayor.");
+end
+
+
+// =========================================================
+// 3. DiscountForLightLuggage
+// =========================================================
+rule "DiscountForLightLuggage"
+when
+    $l : Luggage(weight < 10)
+    $r : FlightResponse()
+then
+    $r.setDiscount(10);
+    $r.setMessage("Descuento del 10% por equipaje liviano.");
+end
+
+
+// =========================================================
+// 4. DenyUpgradeForOverweightLuggage
+// =========================================================
+rule "DenyUpgradeForOverweightLuggage"
+when
+    $l : Luggage(weight > 23)
+    $r : FlightResponse()
+then
+    $r.setEligibleForUpgrade(false);
+    $r.setMessage("No elegible para ascenso por equipaje excedido.");
+end
+
+
+// =========================================================
+// 5. AssignEmergencyExitSeatToYoungAdults
+// =========================================================
+rule "AssignEmergencyExitSeatToYoungAdults"
+when
+    $p : Passenger(age >= 18 && age <= 40, seatPreference == "Any")
+    $f : Flight(emergencyExitAvailable == Boolean.TRUE)
+    $r : FlightResponse()
+then
+    $r.setMessage("Asiento de salida de emergencia asignado.");
+end
+
+
+// =========================================================
+// 6. CompensationForExtremeDelays
+// =========================================================
+rule "CompensationForExtremeDelays"
+when
+    $f : Flight(delayMinutes > 180)
+    $r : FlightResponse()
+then
+    $r.setCompensation(200);
+    $r.setMessage("Compensación de $200 otorgada por retraso extremo.");
+end
+
+
+// =========================================================
+// 7. ExtraLoyaltyPointsForLongFlights
+// =========================================================
+rule "ExtraLoyaltyPointsForLongFlights"
+when
+    $p : Passenger(membershipLevel != "Basic")
+    $f : Flight(duration > 5)
+    $r : FlightResponse()
+then
+    $r.setLoyaltyPoints(500);
+    $r.setMessage("500 puntos de lealtad añadidos por vuelo largo.");
+end
+
+
+// =========================================================
+// 8. RestrictLuggageOnShortFlights
+// =========================================================
+rule "RestrictLuggageOnShortFlights"
+when
+    $l : Luggage(weight > 15)
+    $f : Flight(duration < 2)
+    $r : FlightResponse()
+then
+    $l.setAllowed(false);
+    $r.setMessage("Equipaje no permitido en vuelos cortos.");
+end
+
+
+// =========================================================
+// 9. VipLoungeAccessForPlatinumMembers
+// =========================================================
+rule "VipLoungeAccessForPlatinumMembers"
+when
+    $p : Passenger(membershipLevel == "Platinum")
+    $r : FlightResponse()
+then
+    $r.setVipLoungeAccess(true);
+    $r.setMessage("Acceso al salón VIP otorgado.");
+end
+
+
+// =========================================================
+// 10. PreferentialSeatForFamilies
+// =========================================================
+rule "PreferentialSeatForFamilies"
+when
+    $p : Passenger(travelingWithChildren == true, seatPreference == "Any")
+    $r : FlightResponse()
+then
+    $r.setMessage("Asiento preferencial para familia asignado.");
+end
